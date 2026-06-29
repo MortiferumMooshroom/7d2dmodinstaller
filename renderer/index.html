@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:17891; img-src 'self' http://127.0.0.1:17891 https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'">
+  <title>7D2D Mod Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">7D</div>
+        <div>
+          <div class="brand-title">Mod Manager</div>
+          <div class="brand-sub">7daystodiemods.com</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="browse">Каталог</button>
+        <button class="nav-item" data-view="installed">Установленные</button>
+        <button class="nav-item" data-view="favorites">Избранное</button>
+        <button class="nav-item" data-view="settings">Настройки</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="backendStatus">Backend: connecting...</div>
+        <button id="retryBackendBtn" class="btn ghost retry-btn hidden">Переподключить</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="view-browse" class="view active">
+        <header class="page-header">
+          <div>
+            <h1>Каталог модов</h1>
+            <p class="subtitle">Поиск и установка модов с 7daystodiemods.com</p>
+          </div>
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Поиск модов..." autocomplete="off">
+            <button id="searchBtn" class="btn primary">Найти</button>
+          </div>
+        </header>
+
+        <div class="filters-row">
+          <label for="versionFilter">Версия:</label>
+          <select id="versionFilter">
+            <option value="v3" selected>V3 Mods</option>
+            <option value="v2">V2 Mods</option>
+            <option value="v1">V1 Mods</option>
+            <option value="">Все версии</option>
+          </select>
+          <span id="activeFilterLabel" class="filter-badge">V3</span>
+          <button id="syncCatalogBtn" class="btn ghost" type="button">Синхронизация каталога</button>
+          <span id="syncCatalogInfo" class="sync-info"></span>
+        </div>
+
+        <div id="modsGrid" class="mods-grid">
+          <div class="empty-state">Загрузка модов...</div>
+        </div>
+        <div class="pagination">
+          <button id="prevPage" class="btn ghost" type="button" disabled>Назад</button>
+          <div id="pageNumbers" class="page-numbers" aria-label="Страницы каталога"></div>
+          <button id="nextPage" class="btn ghost" type="button">Далее</button>
+          <span id="pageInfo" class="page-summary"></span>
+        </div>
+      </section>
+
+      <section id="view-detail" class="view">
+        <button id="backBtn" class="btn ghost back-btn">← Назад к каталогу</button>
+        <div id="modDetail" class="mod-detail"></div>
+      </section>
+
+      <section id="view-link" class="view">
+        <button id="linkBackBtn" class="btn ghost back-btn">← Назад</button>
+        <header class="page-header">
+          <div>
+            <h1>Привязка к каталогу</h1>
+            <p class="subtitle" id="linkModSubtitle">Выберите мод на 7daystodiemods.com</p>
+          </div>
+        </header>
+        <div class="link-catalog-card">
+          <p id="linkModInfo" class="hint"></p>
+          <div class="search-row">
+            <input id="linkSearchInput" type="search" placeholder="Поиск в каталоге..." autocomplete="off">
+            <button id="linkSearchBtn" class="btn primary">Найти</button>
+          </div>
+          <div id="linkSuggestions" class="link-suggestions"></div>
+        </div>
+      </section>
+
+      <section id="view-installed" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Установленные моды</h1>
+            <p class="subtitle">Моды в папке игры · при установке через менеджер привязка к каталогу сохраняется автоматически</p>
+          </div>
+          <div class="search-row">
+            <input id="installedSearchInput" type="search" placeholder="Поиск среди установленных..." autocomplete="off">
+            <button id="installedSearchBtn" class="btn primary">Найти</button>
+          </div>
+        </header>
+
+        <div class="filters-row">
+          <button id="autoLinkBtn" class="btn ghost" type="button">Привязать все к каталогу</button>
+          <span id="installedSummary" class="installed-summary"></span>
+        </div>
+
+        <div id="installedGrid" class="mods-grid">
+          <div class="empty-state">Загрузка...</div>
+        </div>
+        <div class="pagination">
+          <button id="installedPrevPage" class="btn ghost" disabled>Назад</button>
+          <span id="installedPageInfo">Страница 1</span>
+          <button id="installedNextPage" class="btn ghost">Далее</button>
+        </div>
+      </section>
+
+      <section id="view-favorites" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Избранное</h1>
+            <p class="subtitle">Моды для установки позже — выберите и установите одним или несколькими кликами</p>
+          </div>
+        </header>
+
+        <div class="favorites-toolbar">
+          <label class="favorites-select-all">
+            <input type="checkbox" id="favoritesSelectAll">
+            Выбрать все
+          </label>
+          <span id="favoritesSummary" class="installed-summary"></span>
+          <div class="favorites-actions">
+            <button id="installSelectedFavorites" class="btn primary" type="button" disabled>Установить выбранные</button>
+            <button id="installAllFavorites" class="btn ghost" type="button" disabled>Установить все</button>
+            <button id="removeSelectedFavorites" class="btn ghost" type="button" disabled>Удалить из списка</button>
+          </div>
+        </div>
+
+        <div id="favoritesList" class="favorites-list"></div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <header class="page-header">
+          <div>
+            <h1>Настройки</h1>
+            <p class="subtitle">Путь к игре и фильтры</p>
+          </div>
+        </header>
+
+        <div class="settings-card">
+          <label for="gamePath">Путь к 7 Days to Die</label>
+          <div class="path-row">
+            <input id="gamePath" type="text" spellcheck="false" placeholder="C:\Program Files (x86)\Steam\steamapps\common\7 Days To Die">
+            <button id="browsePathBtn" class="btn ghost" type="button">Обзор</button>
+            <button id="detectPathBtn" class="btn ghost" type="button">Авто</button>
+          </div>
+          <p class="hint">Укажите папку с игрой вручную, через «Обзор» или «Авто». Mods будут устанавливаться в подпапку Mods.</p>
+
+          <label for="gameVersion">Версия модов</label>
+          <select id="gameVersion">
+            <option value="v3">V3 Mods</option>
+            <option value="v2">V2 Mods</option>
+            <option value="v1">V1 Mods</option>
+          </select>
+
+          <button id="saveSettingsBtn" class="btn primary">Сохранить</button>
+          <p id="settingsMessage" class="settings-message"></p>
+        </div>
+      </section>
+
+      <footer id="statusBar" class="status-bar hidden" role="status" aria-live="polite">
+        <div class="status-bar-track">
+          <div id="statusBarFill" class="status-bar-fill"></div>
+        </div>
+        <span id="statusBarText" class="status-bar-text"></span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="installModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Установка мода</h3>
+      <p id="installModName"></p>
+      <div class="progress-bar">
+        <div id="installProgress" class="progress-fill"></div>
+      </div>
+      <p id="installStatus" class="install-status">Подготовка...</p>
+      <button id="closeInstallModal" class="btn ghost hidden">Закрыть</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

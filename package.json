@@ -1,0 +1,14 @@
+{
+  "name": "7d2d-mod-manager",
+  "version": "1.0.0",
+  "description": "7 Days to Die mod manager for 7daystodiemods.com",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "backend": "dotnet run --project backend/ModManager.Api --urls http://127.0.0.1:17891"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
